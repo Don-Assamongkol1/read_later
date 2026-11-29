@@ -38,8 +38,8 @@ read_later() {
     body="$(python3 -c 'import json,sys; print(json.dumps({"event_type": "add-link", "client_payload": {"url": sys.argv[1]}}))' "$url")"
   fi
 
-  local status
-  status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+  local http_code
+  http_code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
     -H "Authorization: Bearer $GH_READ_LATER_TOKEN" \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
@@ -49,12 +49,12 @@ read_later() {
     return 1
   }
 
-  case "$status" in
+  case "$http_code" in
     204) echo "saved" ;;
     401) echo "failed: 401 (bad or expired token)" >&2; return 1 ;;
     403) echo "failed: 403 (token lacks Contents: write on $repo)" >&2; return 1 ;;
     404) echo "failed: 404 (wrong repo, or token not scoped to $repo)" >&2; return 1 ;;
     422) echo "failed: 422 (malformed request body)" >&2; return 1 ;;
-    *)   echo "failed: HTTP $status" >&2; return 1 ;;
+    *)   echo "failed: HTTP $http_code" >&2; return 1 ;;
   esac
 }

@@ -14,6 +14,7 @@ permissions:
 jobs:
   add:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +38,11 @@ jobs:
             exit 1
           fi
 
+          # "- [Title](<url>)", or "- url" if the title can't be fetched in 5s.
+          LINE="$(python3 scripts/format_link.py)"
+          export LINE
+          echo "Line: $LINE"
+
           git config user.name "read-later-bot"
           git config user.email "bot@users.noreply.github.com"
 
@@ -47,14 +53,14 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
 
-            if grep -Fxq -- "- $URL" links.md; then
+            if grep -Fxq -- "- $URL" links.md || grep -Fq -- "](<$URL>)" links.md; then
               echo "Already in links.md, nothing to do."
               exit 0
             fi
 
             awk '
               { print }
-              !done && $0 == "<!-- LINKS -->" { print "- " ENVIRON["URL"]; done = 1 }
+              !done && $0 == "<!-- LINKS -->" { print ENVIRON["LINE"]; done = 1 }
             ' links.md > links.md.tmp
             mv links.md.tmp links.md
 

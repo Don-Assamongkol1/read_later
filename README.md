@@ -154,5 +154,6 @@ and bookmark it as the first bookmark. Tap a link to read. Reload the page to se
 - `.github/workflows/add-link.yml` runs on `repository_dispatch` type `add-link`.
 - The URL is passed only through an env var, never interpolated into the script.
 - Validation: `^https?://[^[:space:]<>]+$`, single line, ≤ 2000 chars.
-- Exact duplicate lines are skipped (no commit).
+- The page `<title>` is fetched (5s timeout, by `scripts/format_link.py`) and the line is written as `- [Title](<url>)`; on any failure it falls back to `- url`. Titles are stripped of `[ ] < > \ ``, newlines collapsed, capped at 120 chars.
+- A URL already in the list (titled or bare) is skipped (no commit).
 - New links go directly below `<!-- LINKS -->` (newest first). Runs execute in parallel; each one starts from the latest `main` and, if its push is rejected by a concurrent run, resets and re-inserts (up to 10 tries). No concurrency group, because GitHub cancels all but one pending run in a group.

@@ -74,7 +74,8 @@ A toolbar button. No bookmarks bar needed, and it works on sites that block book
 **Install (once):**
 1. Go to `brave://extensions` and turn on **Developer mode** (top right).
 2. Click **Load unpacked** and pick `~/repos/read_later/extension`.
-3. The options window opens. Paste the token, click **Save**. It should say "Token can reach the repo".
+3. Token: run `./scripts/extension_token.sh` **before** loading (or click ↻ reload on the extension card after). It copies `$GH_READ_LATER_TOKEN` into `extension/token.local.json` (gitignored) and the extension picks it up automatically.
+   Without that file, the options window opens instead: paste the token and click **Save**.
    (Later: `brave://extensions` → Read Later → Details → Extension options.)
 4. Click the puzzle-piece icon in the toolbar and pin **Read Later (Boox)**, or leave it unpinned and use the shortcut.
 

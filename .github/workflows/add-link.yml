@@ -1,0 +1,61 @@
+name: add-link
+
+on:
+  repository_dispatch:
+    types: [add-link]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: add-link
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add link
+        env:
+          URL: ${{ github.event.client_payload.url }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${URL:-}" ]; then
+            echo "::error::client_payload.url is missing or empty"
+            exit 1
+          fi
+          if [ "${#URL}" -gt 2000 ]; then
+            echo "::error::URL is too long (${#URL} chars, max 2000)"
+            exit 1
+          fi
+          if ! printf '%s' "$URL" | grep -Eq '^https?://[^[:space:]<>]+$' \
+             || [ "$(printf '%s' "$URL" | wc -l)" -ne 0 ]; then
+            echo "::error::Not a valid http(s) URL: $(printf '%s' "$URL" | head -c 200)"
+            exit 1
+          fi
+
+          if grep -Fxq -- "- $URL" links.md; then
+            echo "Already in links.md, nothing to do."
+            exit 0
+          fi
+
+          awk '
+            { print }
+            !done && $0 == "<!-- LINKS -->" { print "- " ENVIRON["URL"]; done = 1 }
+          ' links.md > links.md.tmp
+          mv links.md.tmp links.md
+
+          if git diff --quiet; then
+            echo "::error::Marker <!-- LINKS --> not found in links.md"
+            exit 1
+          fi
+
+          git config user.name "read-later-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add links.md
+          git commit -m "add link"
+          git pull --rebase
+          git push

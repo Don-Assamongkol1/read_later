@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Read Later (Boox)",
+  "version": "1.0.0",
+  "description": "Send the current page or a link to the read_later list on GitHub.",
+  "permissions": ["activeTab", "contextMenus", "storage"],
+  "host_permissions": ["https://api.github.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Read Later (Alt+Shift+S)",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "options_ui": { "page": "options.html", "open_in_tab": false },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "description": "Save the current page to Read Later"
+    }
+  }
+}

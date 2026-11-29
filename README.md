@@ -67,7 +67,25 @@ Prints `saved` on success, otherwise the HTTP status and a hint.
 
 ---
 
-## 3. Brave bookmarklet
+## 3. Brave extension (recommended)
+
+A toolbar button. No bookmarks bar needed, and it works on sites that block bookmarklets.
+
+**Install (once):**
+1. Go to `brave://extensions` and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and pick `~/repos/read_later/extension`.
+3. The options window opens. Paste the token, click **Save**. It should say "Token can reach the repo".
+   (Later: `brave://extensions` → Read Later → Details → Extension options.)
+4. Click the puzzle-piece icon in the toolbar and pin **Read Later (Boox)**, or leave it unpinned and use the shortcut.
+
+**Use:**
+- Click the blue bookmark icon, or press **Alt+Shift+S**: saves the current page.
+- Right-click a link → **Read Later: save link**: saves it without opening it.
+- The icon briefly shows **✓** (saved), **…** (sending) or a red code like **401**. Hover the icon for details.
+
+Change the shortcut at `brave://extensions/shortcuts`. The token is stored only in this browser's local extension storage (not synced, not in the repo). After editing extension files, click the reload ↻ on its card in `brave://extensions`.
+
+## 3b. Brave bookmarklet (alternative)
 
 1. Run `./scripts/make_bookmarklet.sh | pbcopy` (needs `GH_READ_LATER_TOKEN` set and `gh` logged in). It prints to stdout only.
 2. Brave → Bookmarks → Bookmark manager → ⋮ → **Add new bookmark**. Name: `Read Later`. Paste into the **URL field**.

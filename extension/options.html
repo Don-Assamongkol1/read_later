@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Read Later options</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 16px; min-width: 380px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+    small { color: #666; }
+    button { margin-top: 14px; padding: 6px 14px; font: inherit; }
+    #msg { margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <label for="token">GitHub token</label>
+  <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+  <small>Fine-grained token: only the read_later repo, Contents: Read and write. Stored only in this browser (not synced).</small>
+
+  <label for="repo">Repository</label>
+  <input id="repo" placeholder="owner/read_later">
+
+  <button id="save">Save</button><span id="msg"></span>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -7,9 +7,9 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: add-link
-  cancel-in-progress: false
+# No `concurrency` group on purpose: GitHub keeps only ONE pending run per
+# group and cancels the rest, which would silently drop rapid sends.
+# Instead each run retries its push against the latest main (see below).
 
 jobs:
   add:
@@ -37,25 +37,41 @@ jobs:
             exit 1
           fi
 
-          if grep -Fxq -- "- $URL" links.md; then
-            echo "Already in links.md, nothing to do."
-            exit 0
-          fi
-
-          awk '
-            { print }
-            !done && $0 == "<!-- LINKS -->" { print "- " ENVIRON["URL"]; done = 1 }
-          ' links.md > links.md.tmp
-          mv links.md.tmp links.md
-
-          if git diff --quiet; then
-            echo "::error::Marker <!-- LINKS --> not found in links.md"
-            exit 1
-          fi
-
           git config user.name "read-later-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add links.md
-          git commit -m "add link"
-          git pull --rebase
-          git push
+
+          # The dispatch checkout can be stale, and parallel runs race on the
+          # same marker line, so: start from the latest main, insert, push;
+          # on rejection, throw the commit away and redo it on the new main.
+          for attempt in $(seq 1 10); do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+
+            if grep -Fxq -- "- $URL" links.md; then
+              echo "Already in links.md, nothing to do."
+              exit 0
+            fi
+
+            awk '
+              { print }
+              !done && $0 == "<!-- LINKS -->" { print "- " ENVIRON["URL"]; done = 1 }
+            ' links.md > links.md.tmp
+            mv links.md.tmp links.md
+
+            if git diff --quiet; then
+              echo "::error::Marker <!-- LINKS --> not found in links.md"
+              exit 1
+            fi
+
+            git add links.md
+            git commit -q -m "add link"
+            if git push -q origin HEAD:main; then
+              echo "Added (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), retrying..."
+            sleep $(( (RANDOM % 4) + attempt ))
+          done
+
+          echo "::error::Gave up after 10 push attempts"
+          exit 1

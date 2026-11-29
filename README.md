@@ -155,4 +155,4 @@ and bookmark it as the first bookmark. Tap a link to read. Reload the page to se
 - The URL is passed only through an env var, never interpolated into the script.
 - Validation: `^https?://[^[:space:]<>]+$`, single line, ≤ 2000 chars.
 - Exact duplicate lines are skipped (no commit).
-- New links go directly below `<!-- LINKS -->` (newest first). Runs are serialized with a concurrency group, so rapid sends queue.
+- New links go directly below `<!-- LINKS -->` (newest first). Runs execute in parallel; each one starts from the latest `main` and, if its push is rejected by a concurrent run, resets and re-inserts (up to 10 tries). No concurrency group, because GitHub cancels all but one pending run in a group.
